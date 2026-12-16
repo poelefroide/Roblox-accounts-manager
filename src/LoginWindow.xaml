@@ -1,0 +1,15 @@
+<Window x:Class="RobloxManager.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Connexion à Roblox" Width="520" Height="760" MinWidth="420" MinHeight="560"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="16,8,16,12">
+            <TextBlock x:Name="Address" Text="Ouverture de roblox.com..." FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                       Text="Connecte-toi sur la page officielle de Roblox. Ton mot de passe n'est ni lu ni enregistré par le manager." />
+        </StackPanel>
+        <wv:WebView2 x:Name="Web" DefaultBackgroundColor="#202020" />
+    </DockPanel>
+</Window>

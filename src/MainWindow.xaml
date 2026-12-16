@@ -1,0 +1,178 @@
+<Window x:Class="RobloxManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Roblox Manager" Width="760" Height="640" MinWidth="620" MinHeight="460"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+    </Window.Resources>
+    <Grid>
+        <Grid Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Margin="0,0,0,16">
+                <Button DockPanel.Dock="Right" Content="Ajouter un compte" Click="ShowAdd" VerticalAlignment="Center" />
+                <StackPanel>
+                    <TextBlock Text="Mes comptes" FontSize="26" FontWeight="SemiBold" />
+                    <TextBlock x:Name="Summary" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </DockPanel>
+
+            <Border x:Name="Warning" Grid.Row="1" Visibility="Collapsed" Margin="0,0,0,12" Padding="14,10" CornerRadius="6"
+                    Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
+                <TextBlock TextWrapping="Wrap"
+                           Text="Roblox ou un autre outil multi-instance est déjà ouvert. Ferme-le pour activer le multi-instance : ce message disparaîtra tout seul." />
+            </Border>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="List" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,8" Padding="14,12" CornerRadius="8" BorderThickness="1"
+                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox IsChecked="{Binding Selected}" MinWidth="0" Margin="0,0,10,0" VerticalAlignment="Center"
+                                              AutomationProperties.Name="{Binding Name}" ToolTip="Inclure dans le lancement groupé" />
+                                    <Grid Grid.Column="1" Width="48" Height="48" Margin="0,0,14,0">
+                                        <Ellipse Fill="{DynamicResource ControlFillColorTertiaryBrush}" />
+                                        <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Image Source="{Binding Avatar, TargetNullValue={x:Null}}" Stretch="UniformToFill">
+                                            <Image.Clip>
+                                                <EllipseGeometry Center="24,24" RadiusX="24" RadiusY="24" />
+                                            </Image.Clip>
+                                        </Image>
+                                    </Grid>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding Name, Mode=OneWay, StringFormat=@{0}}" /><Run Text="  ·  " /><Run Text="{Binding Status, Mode=OneWay}">
+                                                <Run.Style>
+                                                    <Style TargetType="Run">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Run.Style>
+                                            </Run>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Fermer le jeu" Click="CloseGame" Margin="0,0,8,0"
+                                                Visibility="{Binding IsRunning, Converter={StaticResource Visible}}" />
+                                        <Button Content="Lancer" Click="LaunchOne" Margin="0,0,8,0">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                        <Button Content="Réglages" Click="ShowSettings" Margin="0,0,8,0" />
+                                        <Button Content="Retirer" Click="Remove" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <StackPanel x:Name="Empty" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="Aucun compte pour l'instant" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock Text="Ajoute ton premier compte pour commencer." Margin="0,6,0,16" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Button Content="Ajouter un compte" Click="ShowAdd" HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="3" Margin="0,16,0,0">
+                <Label Content="Jeu (lien Roblox ou Place ID)" Target="{Binding ElementName=Place}" Padding="0,0,0,6" />
+                <DockPanel>
+                    <Button x:Name="LaunchButton" DockPanel.Dock="Right" Content="Lancer la sélection" Click="LaunchSelected" Margin="10,0,0,0"
+                            Style="{DynamicResource AccentButtonStyle}" />
+                    <TextBox x:Name="Place" />
+                </DockPanel>
+                <TextBlock x:Name="Message" Margin="0,10,0,0" TextWrapping="Wrap" MinHeight="18"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid x:Name="AddPanel" Visibility="Collapsed" Background="#B0000000">
+            <Border Width="460" Padding="24" CornerRadius="10" VerticalAlignment="Center" BorderThickness="1"
+                    Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                <StackPanel>
+                    <TextBlock Text="Ajouter un compte" FontSize="20" FontWeight="SemiBold" />
+                    <StackPanel x:Name="AddChoice" Margin="0,16,0,0">
+                        <Button Content="Login" Click="AddByLogin" HorizontalAlignment="Stretch" Style="{DynamicResource AccentButtonStyle}" />
+                        <TextBlock Text="Avec ton email et ton mot de passe, sur la page officielle de Roblox." TextWrapping="Wrap" Margin="0,6,0,16"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Button Content="Cookie" Click="ShowCookie" HorizontalAlignment="Stretch" />
+                        <TextBlock Text="En collant le cookie .ROBLOSECURITY du compte." TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                    <StackPanel x:Name="AddCookie" Margin="0,10,0,0">
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,14" LineHeight="20" Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                            1. Connecte-toi sur roblox.com dans une fenêtre privée.<LineBreak />
+                            2. Appuie sur F12, puis ouvre Application (Stockage sur Firefox) &gt; Cookies.<LineBreak />
+                            3. Double-clique sur la valeur de .ROBLOSECURITY, copie-la et colle-la ici.<LineBreak />
+                            4. Ferme la fenêtre privée sans te déconnecter, sinon le cookie ne marchera plus.
+                        </TextBlock>
+                        <Label Content="Cookie .ROBLOSECURITY" Target="{Binding ElementName=Cookie}" Padding="0,0,0,6" />
+                        <PasswordBox x:Name="Cookie" />
+                        <TextBlock Text="Ce cookie donne un accès complet au compte. Ne l'envoie à personne." TextWrapping="Wrap"
+                                   Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                    </StackPanel>
+                    <TextBlock x:Name="AddError" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Content="Annuler" Click="HideAdd" />
+                        <Button x:Name="AddButton" Content="Ajouter" Click="AddByCookie" Margin="8,0,0,0" Style="{DynamicResource AccentButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="SettingsPanel" Visibility="Collapsed" Background="#B0000000">
+            <Border Width="420" Padding="24" CornerRadius="10" VerticalAlignment="Center" BorderThickness="1"
+                    Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                <StackPanel>
+                    <TextBlock x:Name="SettingsTitle" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <CheckBox x:Name="OwnSettings" Content="Réglages propres à ce compte" Margin="0,12,0,0" />
+                    <StackPanel IsEnabled="{Binding IsChecked, ElementName=OwnSettings}" Margin="0,12,0,0">
+                        <Label Content="FPS maximum (9999 = illimité)" Target="{Binding ElementName=Fps}" Padding="0,0,0,6" />
+                        <TextBox x:Name="Fps" MaxLength="4" />
+                        <TextBlock Margin="0,16,0,4"><Run Text="Qualité graphique : " /><Run Text="{Binding Value, ElementName=Quality, Mode=OneWay}" /><Run Text=" / 10" /></TextBlock>
+                        <Slider x:Name="Quality" Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Qualité graphique" />
+                        <TextBlock Margin="0,16,0,4"><Run Text="Volume : " /><Run Text="{Binding Value, ElementName=Volume, Mode=OneWay}" /><Run Text=" / 10" /></TextBlock>
+                        <Slider x:Name="Volume" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Volume" />
+                    </StackPanel>
+                    <TextBlock Text="Pris en compte au prochain lancement du compte." TextWrapping="Wrap" Margin="0,12,0,0"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="SettingsError" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Content="Annuler" Click="HideSettings" Margin="0,0,8,0" />
+                        <Button Content="Enregistrer" Click="SaveSettings" Style="{DynamicResource AccentButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
